@@ -118,7 +118,7 @@ piasters to avoid floating-point drift.
 
 ## Deployment
 
-GitHub Pages serves the repository root of `main`. CI (`.github/workflows/ci.yml`) runs `npm test`
+GitHub Pages serves the repository root of `main`. CI (`scripts/ci.yml`; move it to `.github/workflows/ci.yml` to enable it) runs `npm test`
 and `npm run test:sql` on pushes and pull requests. `robots.txt`/`sitemap.xml` are provided for when the site moves to its
 own domain; on a project page crawlers rely on the `noindex` meta tag in `admin.html`.
 
