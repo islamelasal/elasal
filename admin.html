@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://prnwlfzwoqpozwddpmxo.supabase.co https://i.ytimg.com; font-src 'self'; connect-src 'self' https://prnwlfzwoqpozwddpmxo.supabase.co wss://prnwlfzwoqpozwddpmxo.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#111011">
     <meta name="description" content="لوحة أكاديمية العسال للملاكمة لمتابعة المشتركين والحصص والمقبوضات.">
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="./manifest.webmanifest">
     <title>لوحة الإدارة | أكاديمية العسال للملاكمة</title>
-    <link rel="stylesheet" href="./assets/base.css?v=2">
-    <link rel="stylesheet" href="./assets/brand.css?v=4">
+    <link rel="stylesheet" href="./assets/base.css?v=7">
+    <link rel="stylesheet" href="./assets/brand.css?v=7">
 </head>
 <body>
     <main id="entry-screen" class="site-shell">
@@ -22,19 +24,30 @@
         </header>
         <div class="entry-hero">
             <div class="entry-content">
-                <p id="entry-status" role="status">جارٍ فحص الاتصال</p>
+                <p id="entry-status" role="status">جارٍ الاتصال بقاعدة البيانات</p>
+                <noscript><p class="muted">لوحة الإدارة تحتاج تفعيل JavaScript في المتصفح.</p></noscript>
                 <h1>أكاديمية العسال <span>للملاكمة</span></h1>
                 <p class="entry-description">لوحة إدارة المشتركين والحصص والمقبوضات.</p>
-                <form id="login-form" hidden data-onsubmit="a0">
-                    <p class="muted" id="initial-password-hint" hidden>اختر كلمة مرور من 12 حرفًا على الأقل لتشفير بيانات الإدارة والنسخ على هذا الجهاز.</p>
-                    <label for="admin-password">كلمة المرور</label>
-                    <input id="admin-password" type="password" autocomplete="current-password" required maxlength="256">
-                    <div id="confirm-password-group" class="form-gold-group" hidden>
-                        <label for="confirm-password">تأكيد كلمة المرور</label>
-                        <input id="confirm-password" type="password" autocomplete="new-password" maxlength="256">
+                <form id="login-form" hidden data-onsubmit="login" novalidate>
+                    <div class="form-gold-group">
+                        <label for="admin-email">البريد الإلكتروني</label>
+                        <input id="admin-email" type="email" autocomplete="username" required maxlength="254" dir="ltr" inputmode="email">
                     </div>
-                    <button id="unlock-submit" class="modal-submit-gold" type="submit">فتح لوحة الإدارة</button>
+                    <div class="form-gold-group">
+                        <label for="admin-password">كلمة المرور</label>
+                        <input id="admin-password" type="password" autocomplete="current-password" required maxlength="256">
+                    </div>
+                    <button id="unlock-submit" class="modal-submit-gold" type="submit">دخول لوحة الإدارة</button>
                 </form>
+                <div id="role-notice" class="role-notice" hidden>
+                    <a id="role-account-link" class="modal-submit-gold" href="./account.html">صفحة اشتراكي</a>
+                    <button class="gold-tool-btn" type="button" data-onclick="logout">تسجيل الخروج</button>
+                </div>
+                <details class="reset-device">
+                    <summary>نسيت كلمة المرور؟ أو مشترك؟</summary>
+                    <p class="muted">المشتركون يتابعون اشتراكهم من <a href="./account.html">صفحة «اشتراكي»</a>. لإعادة تعيين كلمة المرور افتح <a href="./account.html#reset">صفحة الحساب</a> واطلب رابطًا على بريدك.</p>
+                </details>
+                <a class="demo-try" href="./admin.html?demo">جرّب اللوحة ببيانات تجريبية</a>
             </div>
             <figure class="entry-portrait">
                 <img src="./assets/coach.webp" width="1200" height="900" alt="" fetchpriority="high">
@@ -51,20 +64,22 @@
             <div class="dashboard-preferences">
                 <div class="theme-control">
                     <label for="brand-theme">الهوية</label>
-                    <select id="brand-theme" data-onchange="a7">
+                    <select id="brand-theme" data-onchange="changeTheme">
                         <option value="black">أسود مطفي</option>
+                        <option value="future">نيون مستقبلي</option>
                         <option value="blue">أزرق ملكي</option>
                         <option value="red">أحمر داكن</option>
                         <option value="green">أخضر زمردي</option>
+                        <option value="light">فاتح (نهاري)</option>
                     </select>
                 </div>
                 <div class="profile-tools">
-                    <button class="avatar-preview" type="button" data-onclick="a4" aria-label="عرض صورة الإدارة">
+                    <button class="avatar-preview" type="button" data-onclick="viewManagerPhoto" aria-label="عرض صورة الإدارة">
                         <img id="manager-img" src="./assets/avatar.svg" class="manager-img" width="36" height="36" alt="">
                     </button>
                     <label class="photo-upload" for="manager-photo-input">
                         تغيير الصورة
-                        <input type="file" id="manager-photo-input" class="visually-hidden" accept="image/*" data-onchange="a5">
+                        <input type="file" id="manager-photo-input" class="visually-hidden" accept="image/jpeg,image/png,image/webp" data-onchange="updateManagerPhoto">
                     </label>
                 </div>
             </div>
@@ -74,14 +89,41 @@
             <div>
                 <h1>لوحة إدارة الأكاديمية</h1>
                 <div class="storage-bar" aria-live="polite">
-                    <span id="storage-status">جارٍ فحص التخزين</span>
+                    <span id="storage-status">جارٍ الاتصال</span>
                     <span id="operation-status"></span>
                 </div>
             </div>
-            <button class="primary-gold-btn" type="button" data-onclick="a6">
+            <button class="primary-gold-btn" type="button" data-onclick="openAddMember">
                 <span class="button-plus" aria-hidden="true">+</span> تسجيل مشترك جديد
             </button>
         </div>
+
+        <div id="backup-reminder" class="notice-banner" role="status" hidden>
+            <p id="backup-reminder-text"></p>
+            <button class="gold-tool-btn" type="button" data-onclick="exportData">تنزيل نسخة مشفّرة</button>
+        </div>
+
+        <section id="requests-panel" class="requests-panel" aria-labelledby="requests-title" hidden>
+            <header class="requests-head">
+                <h2 id="requests-title">طلبات بانتظار موافقتك <span id="requests-count" class="counter-badge-gold">0</span></h2>
+                <p class="muted">حضور سجّله المشتركون من صفحة «اشتراكي»، وحسابات جديدة تنتظر التفعيل. لا تُخصم حصة قبل اعتمادك.</p>
+            </header>
+            <div class="requests-grid">
+                <div id="checkin-requests-box" class="requests-box" hidden>
+                    <div class="requests-box-head">
+                        <h3>طلبات الحضور <span id="checkin-requests-count" class="counter-badge-gold">0</span></h3>
+                        <button id="approve-all-checkins" class="gold-tool-btn" type="button" data-onclick="approveAllCheckins">اعتماد الكل</button>
+                    </div>
+                    <ul id="checkin-requests" class="request-list"></ul>
+                </div>
+                <div id="account-requests-box" class="requests-box" hidden>
+                    <div class="requests-box-head">
+                        <h3>طلبات الحسابات <span id="account-requests-count" class="counter-badge-gold">0</span></h3>
+                    </div>
+                    <ul id="account-requests" class="request-list"></ul>
+                </div>
+            </div>
+        </section>
 
         <section class="dashboard-summary" aria-labelledby="summary-title">
             <h2 id="summary-title">ملخص الأكاديمية</h2>
@@ -114,28 +156,29 @@
                 <h2 id="members-title">المشتركون</h2>
                 <div class="search-gold-box">
                     <label class="visually-hidden" for="search-input">البحث عن مشترك</label>
-                    <input type="search" id="search-input" class="search-gold-input" placeholder="ابحث بالاسم أو رقم الهاتف" data-oninput="a14">
+                    <input type="search" id="search-input" class="search-gold-input" placeholder="ابحث بالاسم أو رقم الهاتف أو الكود" data-oninput="render">
                 </div>
                 <div class="quick-filters-row" aria-label="تصفية المشتركين" role="group">
-                    <button class="filter-chip active" type="button" aria-pressed="true" data-onclick="a15">كل الأعضاء</button>
-                    <button class="filter-chip" type="button" aria-pressed="false" data-onclick="a16">النشطون فقط</button>
-                    <button class="filter-chip" type="button" aria-pressed="false" data-onclick="a17">أصحاب الديون</button>
+                    <button class="filter-chip active" type="button" aria-pressed="true" data-onclick="setFilter" data-filter="all">كل الأعضاء</button>
+                    <button class="filter-chip" type="button" aria-pressed="false" data-onclick="setFilter" data-filter="active">النشطون فقط</button>
+                    <button class="filter-chip" type="button" aria-pressed="false" data-onclick="setFilter" data-filter="expiring">قرب الانتهاء <span class="counter-badge-gold" id="count-expiring">0</span></button>
+                    <button class="filter-chip" type="button" aria-pressed="false" data-onclick="setFilter" data-filter="debts">أصحاب الديون</button>
                 </div>
                 <div class="accordions-gold-wrap">
                     <div class="accordion-gold-group open" id="acc-active">
-                        <button class="accordion-gold-trigger" type="button" aria-controls="list-active" aria-expanded="true" data-onclick="a18">
+                        <button class="accordion-gold-trigger" type="button" aria-controls="list-active" aria-expanded="true" data-onclick="toggleAccordion" data-target="acc-active">
                             <span class="accordion-title-flex">المشتركون النشطون <span class="counter-badge-gold" id="count-active">0</span></span>
                         </button>
                         <div class="accordion-gold-body" id="list-active"></div>
                     </div>
                     <div class="accordion-gold-group" id="acc-expired">
-                        <button class="accordion-gold-trigger" type="button" aria-controls="list-expired" aria-expanded="false" data-onclick="a19">
+                        <button class="accordion-gold-trigger" type="button" aria-controls="list-expired" aria-expanded="false" data-onclick="toggleAccordion" data-target="acc-expired">
                             <span class="accordion-title-flex">الاشتراكات المنتهية <span class="counter-badge-gold" id="count-expired">0</span></span>
                         </button>
                         <div class="accordion-gold-body" id="list-expired"></div>
                     </div>
                     <div class="accordion-gold-group" id="acc-debts">
-                        <button class="accordion-gold-trigger" type="button" aria-controls="list-debts" aria-expanded="false" data-onclick="a20">
+                        <button class="accordion-gold-trigger" type="button" aria-controls="list-debts" aria-expanded="false" data-onclick="toggleAccordion" data-target="acc-debts">
                             <span class="accordion-title-flex">أصحاب الديون <span class="counter-badge-gold" id="count-debts">0</span></span>
                         </button>
                         <div class="accordion-gold-body" id="list-debts"></div>
@@ -146,191 +189,361 @@
             <aside class="dashboard-panel" aria-labelledby="tools-title">
                 <h2 id="tools-title">أدوات الإدارة</h2>
                 <div class="tool-list">
-                    <button class="gold-tool-btn" type="button" data-onclick="a9">المصروفات</button>
-                    <button class="gold-tool-btn" type="button" data-onclick="a10">النسخ الاحتياطية</button>
-                    <label class="gold-tool-btn" for="import-file">
-                        استعادة نسخة من ملف
-                        <input type="file" id="import-file" accept=".json" class="visually-hidden" data-onchange="a11">
-                    </label>
-                    <button class="gold-tool-btn" type="button" data-onclick="a8">إعدادات واتساب</button>
-                    <button class="gold-tool-btn" type="button" data-onclick="a12">تحديث البيانات</button>
+                    <button class="gold-tool-btn site-admin-btn" type="button" data-site-admin>إدارة الموقع: المواضيع والفيديوهات والمعرض</button>
+                    <button class="gold-tool-btn" type="button" data-onclick="openExpenses">المصروفات</button>
                     <button class="gold-tool-btn" type="button" data-report>التقارير الشهرية</button>
-                    <button class="gold-tool-btn" type="button" data-password>تغيير كلمة المرور</button>
-                    <button id="logout-btn" class="gold-tool-btn" type="button" data-onclick="a13">قفل اللوحة</button>
+                    <button class="gold-tool-btn" type="button" data-onclick="exportMembers">تنزيل قائمة المشتركين CSV</button>
+                    <button class="gold-tool-btn" type="button" data-onclick="openBackups">النسخ الاحتياطية</button>
+                    <label class="gold-tool-btn" for="import-file">
+                        رفع نسخة احتياطية قديمة
+                        <input type="file" id="import-file" accept=".json,application/json" class="visually-hidden" data-onchange="importData">
+                    </label>
+                    <button class="gold-tool-btn" type="button" data-onclick="openSettings">الإعدادات</button>
+                    <button class="gold-tool-btn" type="button" data-onclick="refreshData">تحديث البيانات</button>
+                    <button class="gold-tool-btn" type="button" data-password>تغيير كلمة مرور الحساب</button>
+                    <a class="gold-tool-btn" href="./account.html">صفحة المشتركين</a>
+                    <button id="logout-btn" class="gold-tool-btn" type="button" data-onclick="logout">تسجيل الخروج</button>
                 </div>
             </aside>
         </div>
         <nav class="admin-mobile-actions" aria-label="أدوات الإدارة السريعة">
             <a class="gold-tool-btn" href="#members-title">المشتركون</a>
             <button class="gold-tool-btn" type="button" data-report>الحسابات</button>
-            <button class="gold-tool-btn" type="button" data-onclick="a10">النسخ</button>
-            <button class="gold-tool-btn" type="button" data-onclick="a13">قفل</button>
+            <button class="gold-tool-btn" type="button" data-site-admin>الموقع</button>
+            <button class="gold-tool-btn" type="button" data-onclick="openBackups">النسخ</button>
+            <button class="gold-tool-btn" type="button" data-onclick="logout">خروج</button>
         </nav>
     </main>
 
-<!-- نافذة عرض الصورة بحجم كبير -->
-<div id="modal-img-viewer" data-onclick="a21">
-    <img id="large-view-img" src="" alt="صورة كبيرة">
-    <button class="close-viewer" data-onclick="a22">إغلاق</button>
-</div>
+<div id="toast" class="toast" role="alert" popover="manual"></div>
 
-<!-- نافذة QR Code للعميل -->
-<div id="modal-qr" class="modal-gold-overlay">
-    <div class="modal-gold-box" style="text-align: center;">
-        <div class="modal-gold-header">
-            <h3>كود دخول العميل</h3>
-            <button class="modal-gold-close" aria-label="إغلاق" data-onclick="a23">&times;</button>
-        </div>
-        <div style="margin: 15px 0; font-weight: bold; color: var(--text-main);" id="qr-member-name"></div>
-        <div id="qrcode-container" style="background: white; padding: 15px; display: inline-block; border-radius: 12px; margin-bottom: 15px;" title="اضغط مطولاً على الصورة لحفظها"></div>
-        <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 15px;">اضغط على زر (عرض الصورة بالحجم الكامل) لحفظها بسهولة، أو أرسل رسالة الواتساب مباشرة.</p>
+<dialog id="modal-site" class="admin-dialog site-dialog" aria-labelledby="site-title">
+    <header class="modal-gold-header">
+        <div><h2 id="site-title">إدارة الموقع</h2><p class="muted">كل تعديل هنا يظهر على الموقع للزوار مباشرة — بدون أي كود.</p></div>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-site">×</button>
+    </header>
+    <div id="site-tabs" class="site-tabs" role="tablist" aria-label="أقسام إدارة الموقع"></div>
+    <p id="site-status" class="site-status" role="status" aria-live="polite"></p>
+    <div id="site-body"></div>
+</dialog>
 
-        <div class="qr-actions">
-            <button class="modal-submit-gold" data-onclick="a24" type="button">
-                عرض وحفظ الصورة
-            </button>
-            <button class="gold-tool-btn" data-onclick="a25" type="button">
-                إرسال واتساب
-            </button>
-        </div>
+<dialog id="modal-img-viewer" class="admin-dialog image-dialog" aria-label="عرض الصورة" data-backdrop-close>
+    <img id="large-view-img" alt="صورة بالحجم الكامل">
+    <button class="close-viewer" type="button" data-onclick="closeDialog" data-dialog="modal-img-viewer">إغلاق</button>
+</dialog>
+
+<dialog id="modal-qr" class="admin-dialog qr-dialog" aria-labelledby="qr-title" data-backdrop-close>
+    <header class="modal-gold-header">
+        <h2 id="qr-title">كود تعريف المشترك</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-qr">×</button>
+    </header>
+    <p id="qr-member-name" class="qr-member-name"></p>
+    <div id="qrcode-container" class="qr-box"></div>
+    <p class="muted">الكود للتعريف بالمشترك. يُسجَّل الحضور من زر «حضور» في بطاقة المشترك.</p>
+    <div class="qr-actions">
+        <button class="modal-submit-gold" data-onclick="viewQrImage" type="button">عرض وحفظ الصورة</button>
+        <button class="gold-tool-btn" data-onclick="sendQrWhatsApp" type="button">إرسال واتساب</button>
     </div>
-</div>
+</dialog>
 
-<!-- نافذة إضافة مشترك -->
-<div id="modal-add" class="modal-gold-overlay">
-    <div class="modal-gold-box">
-        <div class="modal-gold-header">
-            <h3>تسجيل مشترك جديد</h3>
-            <button class="modal-gold-close" aria-label="إغلاق" data-onclick="a26">&times;</button>
-        </div>
-        <div>
-            <div class="form-gold-group"><label for="name">اسم المشترك</label><input type="text" id="name" placeholder="مثال: يوسف العسال"></div>
-            <div class="form-gold-group"><label for="phone">رقم الهاتف (واتساب)</label><input type="tel" id="phone" placeholder="01012345678"></div>
-            <div class="form-gold-group"><label for="photo">صورة المشترك (اختياري)</label><input type="file" id="photo" accept="image/*"></div>
-            <div class="form-gold-group"><label for="start-date">تاريخ بداية الاشتراك</label><input type="date" id="start-date"></div>
-
-            <div class="form-gold-group">
-                <label for="package">نوع الباقة</label><select id="package" data-onchange="a27">
-                    <optgroup label="باقات البرايفت (Private)">
-                        <option value="p5" data-price="2050" data-sessions="5" data-days="30">برايفت: 5 حصص / شهر (2050 ج.م)</option>
-                        <option value="p8" data-price="2800" data-sessions="8" data-days="30">برايفت: 8 حصص / شهر (2800 ج.م)</option>
-                        <option value="p12" data-price="3800" data-sessions="12" data-days="45">برايفت: 12 حصة / 45 يوم (3800 ج.م)</option>
-                        <option value="p24" data-price="8000" data-sessions="24" data-days="90">برايفت: 24 حصة / 3 شهور (8000 ج.م)</option>
-                    </optgroup>
-                    <optgroup label="باقات الجروب (Group)">
-                        <option value="g1" data-price="1200" data-sessions="8" data-days="30">جروب: باقة شهرية / 8 حصص (1200 ج.م)</option>
-                        <option value="g3" data-price="3000" data-sessions="24" data-days="90">جروب: باقة 3 شهور / 24 حصة (3000 ج.م)</option>
-                        <option value="g6" data-price="5200" data-sessions="48" data-days="180">جروب: باقة 6 شهور / 48 حصة (5200 ج.م)</option>
-                        <option value="g12" data-price="9100" data-sessions="96" data-days="365">جروب: باقة سنة كاملة / 96 حصة (9100 ج.م)</option>
-                    </optgroup>
-                    <optgroup label="الباقات المخصصة">
-                        <option value="custom"> باقة مخصصة (حدد الحصص والسعر بنفسك)</option>
-                    </optgroup>
-                </select>
-            </div>
-
-            <div id="custom-pkg-box">
-                <div class="form-gold-group"><label for="custom-sessions">عدد الحصص المخصصة</label><input type="number" id="custom-sessions" value="10" min="1" data-oninput="a28"></div>
-                <div class="form-gold-group"><label for="custom-price">السعر الإجمالي المخصص (ج.م)</label><input type="number" id="custom-price" step="0.01" inputmode="decimal" value="1500" min="0" data-oninput="a29"></div>
-            </div>
-
-            <div class="form-gold-group"><label for="price">السعر الإجمالي (ج.م)</label><input type="number" id="price" readonly></div>
-            <div class="form-gold-group"><label for="paid">المبلغ المدفوع (ج.م)</label><input type="number" id="paid" step="0.01" inputmode="decimal" placeholder="المبلغ المدفوع" data-oninput="a30"></div>
-            <div class="form-gold-group"><label for="remaining">المبلغ المتبقي (ج.م)</label><input type="number" id="remaining" readonly></div>
-
-            <button class="modal-submit-gold" data-onclick="a31">حفظ وإضافة المشترك</button>
-        </div>
-    </div>
-</div>
-
-<!-- نافذة إعدادات الواتساب -->
-<div id="modal-settings" class="modal-gold-overlay">
-    <div class="modal-gold-box">
-        <div class="modal-gold-header">
-            <h3>إعدادات رقم الواتساب</h3>
-            <button class="modal-gold-close" aria-label="إغلاق" data-onclick="a32">&times;</button>
-        </div>
+<dialog id="modal-add" class="admin-dialog" aria-labelledby="add-title">
+    <header class="modal-gold-header">
+        <h2 id="add-title">تسجيل مشترك جديد</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-add">×</button>
+    </header>
+    <form id="add-form" data-onsubmit="addMember" novalidate>
+        <div class="form-gold-group"><label for="name">اسم المشترك</label><input type="text" id="name" maxlength="100" required placeholder="مثال: يوسف العسال" autocomplete="off"></div>
+        <div class="form-gold-group"><label for="phone">رقم الهاتف (واتساب)</label><input type="tel" id="phone" maxlength="25" required placeholder="01012345678" autocomplete="off" dir="ltr"></div>
+        <div class="form-gold-group photo-field"><img id="photo-preview" class="photo-preview" src="./assets/avatar.svg" width="64" height="64" alt=""><div><label for="photo">صورة المشترك (اختياري)</label><input type="file" id="photo" accept="image/jpeg,image/png,image/webp" data-preview="photo-preview"></div></div>
         <div class="form-gold-group">
-            <label for="admin-whatsapp">رقم الواتساب الأساسي للإدارة</label><input type="tel" id="admin-whatsapp" placeholder="مثال: 01012345678">
-            <small style="color:var(--text-muted); display:block; margin-top:4px; font-size:0.75rem;">رقم تواصل الإدارة. الرسائل تفتح للمشترك في واتساب وتُرسل يدويًا.</small>
+            <label for="package">نوع الباقة</label>
+            <select id="package" class="package-select" data-onchange="packageChanged" data-prefix=""></select>
         </div>
-        <button class="modal-submit-gold" data-onclick="a33">حفظ الرقم</button>
-    </div>
-</div>
+        <div id="custom-pkg-box" class="custom-pkg-box" hidden>
+            <div class="form-gold-group"><label for="custom-sessions">عدد الحصص</label><input type="number" id="custom-sessions" value="10" min="1" max="1000" inputmode="numeric" data-oninput="packageChanged" data-prefix=""></div>
+            <div class="form-gold-group"><label for="custom-price">السعر الإجمالي (ج.م)</label><input type="text" id="custom-price" value="1500" inputmode="decimal" data-oninput="packageChanged" data-prefix=""></div>
+            <div class="form-gold-group"><label for="custom-days">مدة الصلاحية بالأيام</label><input type="number" id="custom-days" value="30" min="1" max="3650" inputmode="numeric" data-oninput="packageChanged" data-prefix=""></div>
+        </div>
+        <div class="form-row">
+            <div class="form-gold-group"><label for="start-date">بداية الاشتراك</label><input type="date" id="start-date" required data-onchange="syncEndDate" data-prefix=""></div>
+            <div class="form-gold-group"><label for="end-date">نهاية الاشتراك</label><input type="date" id="end-date" required data-onchange="updateDuration" data-prefix=""></div>
+        </div>
+        <p id="duration" class="field-hint period-hint" role="status"></p>
+        <div class="form-row">
+            <div class="form-gold-group"><label for="price">السعر الإجمالي (ج.م)</label><input type="text" id="price" readonly tabindex="-1"></div>
+            <div class="form-gold-group"><label for="paid">المبلغ المدفوع (ج.م)</label><input type="text" id="paid" inputmode="decimal" placeholder="0" data-oninput="calcRemaining" data-prefix=""></div>
+        </div>
+        <div class="form-gold-group"><label for="remaining">المبلغ المتبقي (ج.م)</label><input type="text" id="remaining" readonly tabindex="-1"></div>
+        <div class="form-gold-group"><label for="notes">ملاحظات (اختياري)</label><textarea id="notes" maxlength="500" rows="2" placeholder="المستوى، إصابات، مواعيد مفضلة..."></textarea></div>
+        <p class="form-error" role="alert"></p>
+        <button class="modal-submit-gold" type="submit">حفظ وإضافة المشترك</button>
+    </form>
+</dialog>
 
-<!-- نافذة تعديل المشترك -->
-<div id="modal-edit" class="modal-gold-overlay">
-    <div class="modal-gold-box">
-        <div class="modal-gold-header">
-            <h3>تعديل بيانات المشترك</h3>
-            <button class="modal-gold-close" aria-label="إغلاق" data-onclick="a34">&times;</button>
-        </div>
+<dialog id="modal-edit" class="admin-dialog" aria-labelledby="edit-title">
+    <header class="modal-gold-header">
+        <h2 id="edit-title">تعديل بيانات المشترك</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-edit">×</button>
+    </header>
+    <form id="edit-form" data-onsubmit="saveEditedMember" novalidate>
         <input type="hidden" id="edit-id">
-        <div class="form-gold-group"><label for="edit-name">اسم المشترك</label><input type="text" id="edit-name"></div>
-        <div class="form-gold-group"><label for="edit-phone">رقم الهاتف</label><input type="tel" id="edit-phone"></div>
-        <div class="form-gold-group"><label for="edit-photo">تغيير الصورة</label><input type="file" id="edit-photo" accept="image/*"></div>
-
+        <div class="form-gold-group"><label for="edit-name">اسم المشترك</label><input type="text" id="edit-name" maxlength="100" required autocomplete="off"></div>
+        <div class="form-gold-group"><label for="edit-phone">رقم الهاتف</label><input type="tel" id="edit-phone" maxlength="25" required autocomplete="off" dir="ltr"></div>
+        <div class="form-gold-group photo-field"><img id="edit-photo-preview" class="photo-preview" src="./assets/avatar.svg" width="64" height="64" alt=""><div><label for="edit-photo">تغيير الصورة</label><input type="file" id="edit-photo" accept="image/jpeg,image/png,image/webp" data-preview="edit-photo-preview"></div></div>
+        <label class="check-row"><input type="checkbox" id="edit-remove-photo"> حذف الصورة الحالية</label>
         <div class="form-gold-group">
-            <label for="edit-package">نوع الباقة</label><select id="edit-package" data-onchange="a35">
-                <optgroup label="باقات البرايفت (Private)">
-                    <option value="p5" data-price="2050" data-sessions="5" data-days="30">برايفت: 5 حصص / شهر (2050 ج.م)</option>
-                    <option value="p8" data-price="2800" data-sessions="8" data-days="30">برايفت: 8 حصص / شهر (2800 ج.م)</option>
-                    <option value="p12" data-price="3800" data-sessions="12" data-days="45">برايفت: 12 حصة / 45 يوم (3800 ج.م)</option>
-                    <option value="p24" data-price="8000" data-sessions="24" data-days="90">برايفت: 24 حصة / 3 شهور (8000 ج.م)</option>
-                </optgroup>
-                <optgroup label="باقات الجروب (Group)">
-                    <option value="g1" data-price="1200" data-sessions="8" data-days="30">جروب: باقة شهرية / 8 حصص (1200 ج.م)</option>
-                    <option value="g3" data-price="3000" data-sessions="24" data-days="90">جروب: باقة 3 شهور / 24 حصة (3000 ج.م)</option>
-                    <option value="g6" data-price="5200" data-sessions="48" data-days="180">جروب: باقة 6 شهور / 48 حصة (5200 ج.م)</option>
-                    <option value="g12" data-price="9100" data-sessions="96" data-days="365">جروب: باقة سنة كاملة / 96 حصة (9100 ج.م)</option>
-                </optgroup>
-                <optgroup label="الباقات المخصصة">
-                    <option value="custom"> باقة مخصصة (حدد الحصص والسعر بنفسك)</option>
-                </optgroup>
+            <label for="edit-package">نوع الباقة</label>
+            <select id="edit-package" class="package-select" data-onchange="packageChanged" data-prefix="edit-"></select>
+        </div>
+        <div id="edit-current-price-box" class="custom-pkg-box" hidden>
+            <p id="edit-current-price-text" class="muted"></p>
+            <label class="check-row"><input type="checkbox" id="edit-apply-current" data-onchange="packageChanged" data-prefix="edit-"> تطبيق السعر والمدة الحالية للباقة</label>
+        </div>
+        <div id="edit-custom-pkg-box" class="custom-pkg-box" hidden>
+            <div class="form-gold-group"><label for="edit-custom-sessions">عدد الحصص</label><input type="number" id="edit-custom-sessions" min="1" max="1000" inputmode="numeric" data-oninput="packageChanged" data-prefix="edit-"></div>
+            <div class="form-gold-group"><label for="edit-custom-price">السعر الإجمالي (ج.م)</label><input type="text" id="edit-custom-price" inputmode="decimal" data-oninput="packageChanged" data-prefix="edit-"></div>
+            <div class="form-gold-group"><label for="edit-custom-days">مدة الصلاحية بالأيام</label><input type="number" id="edit-custom-days" min="1" max="3650" inputmode="numeric" data-oninput="packageChanged" data-prefix="edit-"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-gold-group"><label for="edit-start-date">بداية الاشتراك</label><input type="date" id="edit-start-date" required data-onchange="syncEndDate" data-prefix="edit-"></div>
+            <div class="form-gold-group"><label for="edit-end-date">نهاية الاشتراك</label><input type="date" id="edit-end-date" required data-onchange="updateDuration" data-prefix="edit-"></div>
+        </div>
+        <p id="edit-duration" class="field-hint period-hint" role="status"></p>
+        <div class="form-row">
+            <div class="form-gold-group"><label for="edit-price">السعر الإجمالي</label><input type="text" id="edit-price" readonly tabindex="-1"></div>
+            <div class="form-gold-group"><label for="edit-paid">المبلغ المدفوع</label><input type="text" id="edit-paid" inputmode="decimal" required data-oninput="calcRemaining" data-prefix="edit-"></div>
+        </div>
+        <div class="form-gold-group"><label for="edit-remaining">المتبقي (يشمل المرحّل من اشتراك سابق)</label><input type="text" id="edit-remaining" readonly tabindex="-1"></div>
+        <div class="form-gold-group"><label for="edit-notes">ملاحظات</label><textarea id="edit-notes" maxlength="500" rows="2"></textarea></div>
+        <p class="form-error" role="alert"></p>
+        <button class="modal-submit-gold" type="submit">حفظ التعديلات</button>
+    </form>
+</dialog>
+
+<dialog id="modal-renew" class="admin-dialog" aria-labelledby="renew-title">
+    <header class="modal-gold-header">
+        <h2 id="renew-title">تجديد الاشتراك</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-renew">×</button>
+    </header>
+    <form id="renew-form" data-onsubmit="saveRenewal" novalidate>
+        <input type="hidden" id="renew-id">
+        <p id="renew-summary" class="muted"></p>
+        <div class="form-gold-group">
+            <label for="renew-package">الباقة الجديدة</label>
+            <select id="renew-package" class="package-select" data-onchange="packageChanged" data-prefix="renew-"></select>
+        </div>
+        <div id="renew-custom-pkg-box" class="custom-pkg-box" hidden>
+            <div class="form-gold-group"><label for="renew-custom-sessions">عدد الحصص</label><input type="number" id="renew-custom-sessions" min="1" max="1000" inputmode="numeric" data-oninput="packageChanged" data-prefix="renew-"></div>
+            <div class="form-gold-group"><label for="renew-custom-price">السعر الإجمالي (ج.م)</label><input type="text" id="renew-custom-price" inputmode="decimal" data-oninput="packageChanged" data-prefix="renew-"></div>
+            <div class="form-gold-group"><label for="renew-custom-days">مدة الصلاحية بالأيام</label><input type="number" id="renew-custom-days" min="1" max="3650" inputmode="numeric" data-oninput="packageChanged" data-prefix="renew-"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-gold-group"><label for="renew-start-date">بداية الاشتراك الجديد</label><input type="date" id="renew-start-date" required data-onchange="syncEndDate" data-prefix="renew-"></div>
+            <div class="form-gold-group"><label for="renew-end-date">نهاية الاشتراك الجديد</label><input type="date" id="renew-end-date" required data-onchange="updateDuration" data-prefix="renew-"></div>
+        </div>
+        <p id="renew-duration" class="field-hint period-hint" role="status"></p>
+        <label id="renew-carry-row" class="check-row" hidden><input type="checkbox" id="renew-carry"> <span id="renew-carry-label">ترحيل الحصص غير المستخدمة</span></label>
+        <div class="form-row">
+            <div class="form-gold-group"><label for="renew-price">سعر الباقة</label><input type="text" id="renew-price" readonly tabindex="-1"></div>
+            <div class="form-gold-group"><label for="renew-paid">المقبوض الآن</label><input type="text" id="renew-paid" inputmode="decimal" placeholder="0" data-oninput="calcRemaining" data-prefix="renew-"></div>
+        </div>
+        <div class="form-gold-group"><label for="renew-remaining">المتبقي بعد التجديد (يشمل المستحق السابق)</label><input type="text" id="renew-remaining" readonly tabindex="-1"></div>
+        <p class="form-error" role="alert"></p>
+        <button class="modal-submit-gold" type="submit">تأكيد التجديد</button>
+    </form>
+</dialog>
+
+<dialog id="modal-settings" class="admin-dialog" aria-labelledby="settings-title">
+    <header class="modal-gold-header">
+        <h2 id="settings-title">الإعدادات</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-settings">×</button>
+    </header>
+    <form id="settings-form" data-onsubmit="saveSettings" novalidate>
+        <div class="form-gold-group">
+            <label for="admin-whatsapp">رقم واتساب الإدارة</label>
+            <input type="tel" id="admin-whatsapp" maxlength="25" placeholder="مثال: 01012345678" dir="ltr">
+            <small class="field-hint">يظهر في رسائل واتساب المرسلة للمشتركين وفي صفحة «اشتراكي». الرسائل تُفتح في واتساب وتُرسل يدويًا.</small>
+        </div>
+        <div class="form-gold-group">
+            <label for="lock-minutes">القفل التلقائي بعد عدم الاستخدام</label>
+            <select id="lock-minutes">
+                <option value="5">5 دقائق</option>
+                <option value="15">15 دقيقة</option>
+                <option value="30">30 دقيقة</option>
+                <option value="60">ساعة</option>
             </select>
+            <small class="field-hint">تسجيل خروج تلقائي من هذا الجهاز بعد المدة المختارة. يُحفظ هذا الاختيار على هذا الجهاز فقط.</small>
         </div>
+        <p class="form-error" role="alert"></p>
+        <button class="modal-submit-gold" type="submit">حفظ الإعدادات</button>
+    </form>
+</dialog>
 
-        <div id="edit-custom-pkg-box">
-            <div class="form-gold-group"><label for="edit-custom-sessions">عدد الحصص المخصصة</label><input type="number" id="edit-custom-sessions" min="1" data-oninput="a36"></div>
-            <div class="form-gold-group"><label for="edit-custom-price">السعر الإجمالي المخصص (ج.م)</label><input type="number" id="edit-custom-price" step="0.01" inputmode="decimal" min="0" data-oninput="a37"></div>
+<dialog id="modal-expense" class="admin-dialog" aria-labelledby="expense-title-heading">
+    <header class="modal-gold-header">
+        <h2 id="expense-title-heading">المصروفات</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-expense">×</button>
+    </header>
+    <form id="expense-form" data-onsubmit="addExpense" novalidate>
+        <div class="form-gold-group"><label for="expense-title">بند المصروف</label><input type="text" id="expense-title" maxlength="200" required placeholder="كهرباء، صيانة، إيجار..."></div>
+        <div class="form-row">
+            <div class="form-gold-group"><label for="expense-amount">المبلغ (ج.م)</label><input type="text" id="expense-amount" inputmode="decimal" required placeholder="المبلغ المنصرف"></div>
+            <div class="form-gold-group"><label for="expense-date">تاريخ المصروف</label><input type="date" id="expense-date" required></div>
         </div>
-
-        <div class="form-gold-group"><label for="edit-price">السعر الإجمالي</label><input type="number" id="edit-price" readonly></div>
-        <div class="form-gold-group"><label for="edit-paid">المبلغ المدفوع</label><input type="number" id="edit-paid" step="0.01" inputmode="decimal" data-oninput="a38"></div>
-        <div class="form-gold-group"><label for="edit-remaining">المتبقي</label><input type="number" id="edit-remaining" readonly></div>
-
-        <button class="modal-submit-gold" data-onclick="a39">حفظ التعديلات</button>
+        <p class="form-error" role="alert"></p>
+        <button class="modal-submit-gold" type="submit">تسجيل المصروف</button>
+    </form>
+    <div class="expense-history">
+        <h3>المصروفات المسجلة</h3>
+        <div id="expenses-list"></div>
     </div>
-</div>
+</dialog>
 
-<!-- نافذة المصروفات -->
-<div id="modal-expense" class="modal-gold-overlay">
-    <div class="modal-gold-box">
-        <div class="modal-gold-header">
-            <h3>تسجيل المصروفات</h3>
-            <button class="modal-gold-close" aria-label="إغلاق" data-onclick="a40">&times;</button>
-        </div>
-        <div class="form-gold-group"><label for="expense-title">بند المصروف</label><input type="text" id="expense-title" placeholder="كهرباء، صيانة، إيجار..."></div>
-        <div class="form-gold-group"><label for="expense-amount">المبلغ (ج.م)</label><input type="number" id="expense-amount" min="0.01" step="0.01" inputmode="decimal" placeholder="المبلغ المنصرف"></div>
-        <div class="form-gold-group"><label for="expense-date">تاريخ المصروف</label><input type="date" id="expense-date" required></div>
-        <button class="modal-submit-gold" data-onclick="a41">تسجيل المصروف</button>
-        <div class="expense-history">
-            <h4>المصروفات المسجلة</h4>
-            <div id="expenses-list"></div>
-        </div>
+<dialog id="modal-history" class="admin-dialog" aria-labelledby="history-title">
+    <header class="modal-gold-header">
+        <h2 id="history-title">سجل المشترك</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-history">×</button>
+    </header>
+    <p id="history-summary" class="muted"></p>
+    <p id="history-notes" class="history-notes" hidden></p>
+    <div class="report-table"><table><thead><tr><th scope="col">التاريخ</th><th scope="col">العملية</th><th scope="col">المبلغ</th></tr></thead><tbody id="history-list"></tbody></table></div>
+    <p id="history-empty" class="muted" hidden>لا توجد عمليات مسجلة لهذا المشترك.</p>
+</dialog>
+
+<dialog id="modal-attendance" class="admin-dialog attendance-dialog" aria-labelledby="attendance-title">
+    <header class="modal-gold-header">
+        <h2 id="attendance-title">سجل الحضور</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-attendance">×</button>
+    </header>
+    <dl class="log-summary-pills">
+        <div class="log-pill"><dt>إجمالي الباقة</dt><dd id="attendance-total">0</dd></div>
+        <div class="log-pill"><dt>تم حضوره</dt><dd id="attendance-done">0</dd></div>
+        <div class="log-pill is-left"><dt>المتبقي</dt><dd id="attendance-left">0</dd></div>
+    </dl>
+    <p id="attendance-period" class="muted"></p>
+    <div class="report-table attendance-table"><table><thead><tr><th scope="col">#</th><th scope="col">اليوم</th><th scope="col">التاريخ</th><th scope="col">الساعة</th><th scope="col"><span class="visually-hidden">إجراء</span></th></tr></thead><tbody id="attendance-list"></tbody></table></div>
+    <p id="attendance-empty" class="muted" hidden>لا يوجد حضور مسجل في الاشتراك الحالي حتى الآن.</p>
+    <p class="muted attendance-hint">حذف حضور مسجل بالخطأ يُرجع الحصة لرصيد المشترك ويُسجَّل في سجل العمليات.</p>
+    <button class="modal-submit-gold whatsapp-submit" type="button" data-onclick="sendAttendanceLog">إرسال جدول الحضور للمشترك على واتساب</button>
+</dialog>
+
+<dialog id="modal-backups" class="admin-dialog" aria-labelledby="backups-title">
+    <header class="modal-gold-header">
+        <h2 id="backups-title">النسخ الاحتياطية</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-backups">×</button>
+    </header>
+    <p id="backup-policy" class="muted">البيانات محفوظة في قاعدة بيانات Supabase ومتاحة من أي جهاز بعد تسجيل الدخول. للاحتياط نزّل نسخة مشفّرة بكلمة مرور واحفظها خارج المتصفح مرة كل شهر.</p>
+    <dl class="storage-meter">
+        <div><dt>البيانات في قاعدة البيانات</dt><dd id="meter-data">—</dd></div>
+        <div><dt>آخر نسخة منزّلة من هذا الجهاز</dt><dd id="meter-export">—</dd></div>
+        <div><dt>الحساب الحالي</dt><dd id="meter-account">—</dd></div>
+    </dl>
+    <div class="backup-actions">
+        <button class="modal-submit-gold" type="button" data-onclick="exportData">تنزيل نسخة مشفّرة</button>
     </div>
-</div>
+    <h3>رفع بيانات قديمة إلى قاعدة البيانات</h3>
+    <p class="muted">ارفع ملف نسخة من اللوحة القديمة (مشفّر أو غير مشفّر). يلزم كلمة المرور التي كانت مستخدمة عند تنزيل الملف. السجلات الموجودة بنفس المعرّف لا تتكرر.</p>
+    <label class="check-row"><input type="checkbox" id="import-replace"> حذف البيانات الحالية قبل الرفع (استبدال كامل)</label>
+    <div class="backup-actions">
+        <label class="gold-tool-btn" for="import-file">اختيار ملف نسخة ورفعه</label>
+        <button id="migrate-device-btn" class="gold-tool-btn" type="button" data-onclick="migrateDevice" hidden>نقل بيانات اللوحة القديمة من هذا المتصفح</button>
+    </div>
+    <p id="backup-result" role="status"></p>
+</dialog>
 
+<dialog id="modal-account" class="admin-dialog account-dialog" aria-labelledby="account-dialog-title">
+    <header class="modal-gold-header">
+        <h2 id="account-dialog-title">حساب المشترك</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-account">×</button>
+    </header>
+    <div class="account-member">
+        <span id="account-member-avatar" class="account-member-avatar" aria-hidden="true"></span>
+        <div><strong id="account-member-name"></strong><p id="account-member-meta" class="muted"></p></div>
+    </div>
+    <div id="account-linked" class="account-linked" hidden>
+        <p><span class="gold-status-badge badge-active">الحساب مفعّل</span> <bdi id="account-linked-email" dir="ltr"></bdi></p>
+        <p class="muted">يدخل المشترك من صفحة «اشتراكي» بهذا البريد، ويرى بياناته فقط ويسجّل حضوره لتعتمده أنت.</p>
+        <div class="account-linked-actions">
+            <button class="gold-tool-btn" type="button" data-onclick="sendAccountInvite">إرسال رابط الدخول على واتساب</button>
+            <button class="gold-tool-btn danger-text" type="button" data-onclick="unlinkAccount">إلغاء تفعيل الحساب</button>
+        </div>
+        <p class="account-replace-title">أو استبدل الحساب:</p>
+    </div>
+    <div class="account-modes" role="radiogroup" aria-label="طريقة التفعيل">
+        <label><input type="radio" name="account-mode" value="create" checked data-onchange="accountModeChanged"> إنشاء حساب جديد</label>
+        <label><input type="radio" name="account-mode" value="request" data-onchange="accountModeChanged"> تفعيل طلب تسجيل <span id="account-requests-badge" class="counter-badge-gold">0</span></label>
+        <label><input type="radio" name="account-mode" value="email" data-onchange="accountModeChanged"> ربط بريد مسجل</label>
+    </div>
+    <form id="account-form" data-onsubmit="saveAccount" novalidate>
+        <fieldset id="account-mode-create" class="account-mode">
+            <legend class="visually-hidden">إنشاء حساب جديد</legend>
+            <p class="muted">أنشئ دخول المشترك هنا مباشرة، ثم أرسل له البيانات على واتساب. يمكنه تغيير كلمة المرور لاحقًا من «نسيت كلمة المرور؟».</p>
+            <div class="form-gold-group">
+                <label for="account-new-email">بريد المشترك</label>
+                <input id="account-new-email" type="email" dir="ltr" autocomplete="off" maxlength="254" inputmode="email">
+            </div>
+            <div class="form-gold-group">
+                <label for="account-new-password">كلمة مرور مؤقتة</label>
+                <div class="input-with-button">
+                    <input id="account-new-password" type="text" dir="ltr" autocomplete="off" maxlength="72" spellcheck="false">
+                    <button class="gold-tool-btn" type="button" data-onclick="generateAccountPassword">توليد</button>
+                </div>
+            </div>
+        </fieldset>
+        <fieldset id="account-mode-request" class="account-mode" hidden>
+            <legend class="visually-hidden">تفعيل طلب تسجيل</legend>
+            <p class="muted">طلبات سجّلها المشتركون بأنفسهم من صفحة «اشتراكي». الطلبات التي يطابق رقمها رقم هذا المشترك تظهر أولًا.</p>
+            <div id="account-request-options" class="account-request-options"></div>
+            <p id="account-request-empty" class="muted" hidden>لا توجد طلبات تسجيل معلقة الآن.</p>
+        </fieldset>
+        <fieldset id="account-mode-email" class="account-mode" hidden>
+            <legend class="visually-hidden">ربط بريد مسجل</legend>
+            <p class="muted">لحساب موجود بالفعل في Supabase ← Authentication ← Users.</p>
+            <div class="form-gold-group">
+                <label for="account-link-email">بريد الحساب</label>
+                <input id="account-link-email" type="email" dir="ltr" autocomplete="off" maxlength="254" inputmode="email">
+            </div>
+        </fieldset>
+        <p class="form-error" role="alert"></p>
+        <button id="account-submit" class="modal-submit-gold" type="submit">إنشاء الحساب وتفعيله</button>
+    </form>
+</dialog>
 
-<div id="modal-backups" class="modal-gold-overlay"><section class="modal-gold-box">
- <div class="modal-gold-header"><h2>النسخ الاحتياطية</h2><button class="modal-gold-close" aria-label="إغلاق" data-onclick="a42">×</button></div>
- <p id="backup-policy"></p><div class="backup-actions"><button class="modal-submit-gold" data-onclick="a43">تنزيل نسخة مشفّرة</button><button id="create-backup-btn" class="gold-tool-btn" data-onclick="a44">حفظ نسخة داخلية اليوم</button></div>
- <p id="backup-result" role="status"></p><div id="backup-list"></div>
- <p class="muted">احتفظ بكلمة مرور النسخة التي كانت مستخدمة عند تنزيلها، فهي مطلوبة لاستعادتها.</p>
-</section></div>
+<dialog id="modal-activate" class="admin-dialog" aria-labelledby="activate-title">
+    <header class="modal-gold-header">
+        <h2 id="activate-title">تفعيل طلب حساب</h2>
+        <button class="modal-gold-close" type="button" aria-label="إغلاق" data-onclick="closeDialog" data-dialog="modal-activate">×</button>
+    </header>
+    <div class="activate-request">
+        <strong id="activate-name"></strong>
+        <p class="muted"><bdi id="activate-email" dir="ltr"></bdi> · <bdi id="activate-phone" dir="ltr"></bdi></p>
+    </div>
+    <form id="activate-form" data-onsubmit="saveActivation" novalidate>
+        <div class="form-gold-group">
+            <label for="activate-search">ابحث عن المشترك</label>
+            <input id="activate-search" type="search" autocomplete="off" data-oninput="renderActivateOptions" placeholder="الاسم أو الموبايل أو الكود">
+        </div>
+        <div id="activate-options" class="account-request-options activate-options" role="radiogroup" aria-label="اختر المشترك"></div>
+        <p class="form-error" role="alert"></p>
+        <button class="modal-submit-gold" type="submit">تفعيل الحساب لهذا المشترك</button>
+    </form>
+</dialog>
+
+<dialog id="ask-dialog" class="admin-dialog" aria-labelledby="ask-title">
+    <form id="ask-form" novalidate>
+        <header class="modal-gold-header"><h2 id="ask-title"></h2></header>
+        <p id="ask-message" class="ask-message"></p>
+        <div id="ask-fields"></div>
+        <p id="ask-error" class="form-error" role="alert"></p>
+        <div class="dialog-actions">
+            <button id="ask-submit" class="modal-submit-gold" type="submit">تأكيد</button>
+            <button id="ask-cancel" class="gold-tool-btn" type="button">إلغاء</button>
+        </div>
+    </form>
+</dialog>
 
 <dialog id="password-dialog" class="admin-dialog" aria-labelledby="password-title">
-    <header class="modal-gold-header"><h2 id="password-title">تغيير كلمة المرور</h2><button id="password-dismiss" class="modal-gold-close" type="button" aria-label="إغلاق">×</button></header>
+    <header class="modal-gold-header"><h2 id="password-title">تغيير كلمة مرور الحساب</h2><button id="password-dismiss" class="modal-gold-close" type="button" aria-label="إغلاق">×</button></header>
     <form id="password-change-form">
         <div class="form-gold-group"><label for="current-password">كلمة المرور الحالية</label><input id="current-password" type="password" autocomplete="current-password" required maxlength="256"></div>
         <div class="form-gold-group"><label for="new-password">كلمة المرور الجديدة</label><input id="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="256"></div>
@@ -352,6 +565,7 @@
         <div><dt>المقبوضات</dt><dd id="report-income"></dd></div>
         <div><dt>المصروفات</dt><dd id="report-expenses"></dd></div>
         <div><dt>الصافي</dt><dd id="report-net"></dd></div>
+        <div><dt>عدد الحضور</dt><dd id="report-attendance"></dd></div>
     </dl>
     <p id="report-undated" class="muted" role="status"></p>
     <h3>سجل الحركات المالية</h3>
@@ -362,7 +576,8 @@
     <div class="report-table"><table><thead><tr><th scope="col">الوقت</th><th scope="col">العملية</th><th scope="col">مرجع السجل</th></tr></thead><tbody id="report-activity"></tbody></table></div>
 </dialog>
 
-<script src="./assets/qrcode.min.js" defer></script>
-<script type="module" src="./events.js?v=3"></script>
+<script src="./assets/qrcode.min.js?v=7" defer></script>
+<script src="./assets/vendor/supabase.js?v=7" defer></script>
+<script type="module" src="./events.js?v=7"></script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+{
+  "name": "elasal",
+  "version": "6.0.0",
+  "private": true,
+  "description": "Elasal Boxing Academy website, Supabase-backed admin dashboard and member portal (GitHub Pages).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "preview": "ALLOW_FRAMING=1 node scripts/serve.mjs",
+    "build": "node scripts/build-pages.mjs",
+    "bump": "node scripts/bump-version.mjs",
+    "check": "node --check app.js && node --check account.js && node --check db.js && node --check messages.js && node --check demo-supabase.js && node --check backup.js && node --check supabase-config.js && node --check events.js && node --check finance.js && node --check gallery.js && node --check model.js && node --check storage.js && node --check sw.js && node --check site.js && node --check theme.js && node --check content.js && node --check content-format.js && node --check site-admin.js && node --check scripts/build-pages.mjs",
+    "test": "npm run check && node --test \"tests/*.test.js\"",
+    "test:sql": "node --test \"tests/sql/*.test.mjs\""
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.5.0-beta.15",
+    "fake-indexeddb": "^6.0.0",
+    "jsdom": "^25.0.1",
+    "pg": "^8.23.1"
+  }
+}

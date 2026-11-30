@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://prnwlfzwoqpozwddpmxo.supabase.co wss://prnwlfzwoqpozwddpmxo.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#111011">
+    <meta name="description" content="صفحة مشتركي أكاديمية العسال للملاكمة: الاشتراك والحصص المتبقية والمدفوعات وتسجيل الحضور.">
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <title>اشتراكي | أكاديمية العسال للملاكمة</title>
+    <link rel="stylesheet" href="./assets/base.css?v=7">
+    <link rel="stylesheet" href="./assets/brand.css?v=7">
+</head>
+<body>
+<main class="site-shell account-page">
+    <header class="site-header mp-header">
+        <a class="admin-brand" href="./" aria-label="أكاديمية العسال للملاكمة، الصفحة الرئيسية">
+            <img src="./assets/elasal-logo.webp" width="1200" height="300" alt="">
+        </a>
+        <div class="mp-header-tools">
+            <button id="portal-theme" class="mp-icon-btn" type="button" aria-label="الوضع النهاري" title="الوضع النهاري">
+                <svg class="when-dark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+                <svg class="when-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+            </button>
+            <a class="gold-tool-btn website-link" href="./">موقع الأكاديمية</a>
+        </div>
+    </header>
+
+    <section id="auth-view" class="entry-hero mp-auth" aria-labelledby="account-title">
+        <div class="entry-content">
+            <p id="account-status" role="status">جارٍ الاتصال…</p>
+            <noscript><p class="muted">هذه الصفحة تحتاج تفعيل JavaScript في المتصفح.</p></noscript>
+            <h1 id="account-title">اشتراكي <span>في أكاديمية العسال</span></h1>
+            <p class="entry-description">تابع اشتراكك وحصصك ومدفوعاتك، وسجّل حضورك من موبايلك. كل حساب جديد تفعّله إدارة الأكاديمية قبل استخدامه.</p>
+
+            <div id="auth-tabs" class="mp-auth-tabs" role="tablist" aria-label="الدخول أو إنشاء حساب" hidden>
+                <button id="tab-login" type="button" role="tab" aria-selected="true" aria-controls="account-login" data-auth-tab="login">لدي حساب</button>
+                <button id="tab-register" type="button" role="tab" aria-selected="false" aria-controls="account-register" data-auth-tab="register">حساب جديد</button>
+            </div>
+
+            <form id="account-login" role="tabpanel" aria-labelledby="tab-login" hidden novalidate>
+                <div class="form-gold-group">
+                    <label for="account-email">البريد الإلكتروني</label>
+                    <input id="account-email" type="email" autocomplete="username" required maxlength="254" dir="ltr" inputmode="email">
+                </div>
+                <div class="form-gold-group">
+                    <label for="account-password">كلمة المرور</label>
+                    <input id="account-password" type="password" autocomplete="current-password" required maxlength="256">
+                </div>
+                <p class="form-error" role="alert"></p>
+                <button class="modal-submit-gold" type="submit">دخول</button>
+            </form>
+
+            <form id="account-register" role="tabpanel" aria-labelledby="tab-register" hidden novalidate>
+                <p class="mp-form-hint">سجّل بنفس الاسم ورقم الموبايل المسجلين في الأكاديمية؛ بعد التسجيل تراجع الإدارة طلبك وتربطه باشتراكك.</p>
+                <div class="mp-form-row">
+                    <div class="form-gold-group">
+                        <label for="reg-name">الاسم بالكامل</label>
+                        <input id="reg-name" type="text" autocomplete="name" required maxlength="100">
+                    </div>
+                    <div class="form-gold-group">
+                        <label for="reg-phone">رقم الموبايل</label>
+                        <input id="reg-phone" type="tel" autocomplete="tel" required maxlength="20" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx">
+                    </div>
+                </div>
+                <div class="form-gold-group">
+                    <label for="reg-email">البريد الإلكتروني</label>
+                    <input id="reg-email" type="email" autocomplete="email" required maxlength="254" dir="ltr" inputmode="email">
+                </div>
+                <div class="mp-form-row">
+                    <div class="form-gold-group">
+                        <label for="reg-password">كلمة المرور</label>
+                        <input id="reg-password" type="password" autocomplete="new-password" required minlength="8" maxlength="256">
+                    </div>
+                    <div class="form-gold-group">
+                        <label for="reg-password-confirm">تأكيد كلمة المرور</label>
+                        <input id="reg-password-confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="256">
+                    </div>
+                </div>
+                <p class="form-error" role="alert"></p>
+                <button class="modal-submit-gold" type="submit">إرسال طلب الحساب</button>
+            </form>
+
+            <details id="reset-box" class="reset-device" hidden>
+                <summary>نسيت كلمة المرور؟</summary>
+                <form id="reset-form" novalidate>
+                    <div class="form-gold-group">
+                        <label for="reset-email">البريد الإلكتروني للحساب</label>
+                        <input id="reset-email" type="email" autocomplete="email" required maxlength="254" dir="ltr" inputmode="email">
+                    </div>
+                    <p class="form-error" role="alert"></p>
+                    <button class="gold-tool-btn" type="submit">إرسال رابط إعادة التعيين</button>
+                </form>
+            </details>
+            <a class="demo-try" href="./account.html?demo">جرّب صفحة المشترك ببيانات تجريبية</a>
+
+            <form id="new-password-form" hidden novalidate>
+                <p class="muted">اختر كلمة مرور جديدة لحسابك.</p>
+                <div class="form-gold-group">
+                    <label for="new-account-password">كلمة المرور الجديدة</label>
+                    <input id="new-account-password" type="password" autocomplete="new-password" required minlength="8" maxlength="256">
+                </div>
+                <div class="form-gold-group">
+                    <label for="new-account-password-confirm">تأكيد كلمة المرور</label>
+                    <input id="new-account-password-confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="256">
+                </div>
+                <p class="form-error" role="alert"></p>
+                <button class="modal-submit-gold" type="submit">حفظ كلمة المرور</button>
+            </form>
+
+            <div id="account-pending" class="mp-pending" hidden>
+                <ol class="mp-steps" aria-label="مراحل تفعيل الحساب">
+                    <li class="is-done"><span class="mp-step-dot" aria-hidden="true"></span><strong>تم إنشاء الحساب</strong><small id="pending-email"></small></li>
+                    <li id="pending-review" class="is-current"><span class="mp-step-dot" aria-hidden="true"></span><strong>مراجعة الإدارة</strong><small id="pending-note">تربط الإدارة حسابك باشتراكك في الأكاديمية.</small></li>
+                    <li><span class="mp-step-dot" aria-hidden="true"></span><strong>متابعة اشتراكك وتسجيل حضورك</strong><small>تظهر بياناتك هنا مباشرة بعد التفعيل.</small></li>
+                </ol>
+                <div class="role-notice">
+                    <button id="pending-refresh" class="modal-submit-gold" type="button">تحقّق من التفعيل</button>
+                    <a id="pending-whatsapp" class="gold-tool-btn mp-wa-btn" href="./" target="_blank" rel="noopener noreferrer">إبلاغ الإدارة على واتساب</a>
+                    <button class="gold-tool-btn" type="button" data-account-logout>تسجيل الخروج</button>
+                </div>
+            </div>
+
+            <div id="account-other" class="role-notice" hidden>
+                <a id="account-admin-link" class="modal-submit-gold" href="./admin.html" hidden>فتح لوحة الإدارة</a>
+                <button class="gold-tool-btn" type="button" data-account-logout>تسجيل الخروج</button>
+            </div>
+        </div>
+        <figure class="entry-portrait">
+            <img src="./assets/coach.webp" width="1200" height="900" alt="" fetchpriority="high">
+            <figcaption><small>مدرّب الأكاديمية</small>الكابتن محمد العسال</figcaption>
+        </figure>
+    </section>
+
+    <section id="portal-view" class="mp" aria-labelledby="portal-name" hidden>
+        <div class="mp-hero">
+            <div class="mp-id">
+                <span id="portal-photo" class="mp-avatar" aria-hidden="true"></span>
+                <div class="mp-id-text">
+                    <p class="mp-hello" id="portal-hello">أهلًا بك يا بطل</p>
+                    <h1 id="portal-name"></h1>
+                    <p id="portal-meta" class="mp-meta"></p>
+                    <span id="portal-state" class="mp-badge"></span>
+                </div>
+            </div>
+            <div id="portal-ring" class="mp-ring" role="img" aria-label="الحصص المتبقية">
+                <div class="mp-ring-inner">
+                    <strong id="portal-sessions">—</strong>
+                    <span id="portal-sessions-of">حصة متبقية</span>
+                </div>
+            </div>
+            <div class="mp-hero-actions">
+                <a id="portal-whatsapp" class="primary-gold-btn mp-wa-btn" href="./" target="_blank" rel="noopener noreferrer">تواصل مع الإدارة</a>
+                <a id="portal-admin-link" class="gold-tool-btn" href="./admin.html" hidden>لوحة الإدارة</a>
+                <button class="gold-tool-btn" type="button" data-account-logout>تسجيل الخروج</button>
+            </div>
+        </div>
+
+        <nav class="mp-jump" aria-label="أقسام صفحتي">
+            <a href="#portal-checkin">الحضور اليوم</a>
+            <a href="#portal-current">اشتراكي</a>
+            <a href="#mp-attendance">سجل الحضور</a>
+            <a href="#mp-payments">المدفوعات</a>
+            <a href="#mp-history">الاشتراكات السابقة</a>
+        </nav>
+
+        <div class="mp-layout">
+            <div class="mp-main">
+                <section id="portal-checkin" class="mp-card mp-checkin" data-state="ready" aria-labelledby="checkin-title" aria-live="polite">
+                    <div class="mp-checkin-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M9 11.5 11.2 14 15.5 9"/><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9h17"/></svg>
+                    </div>
+                    <div class="mp-checkin-text">
+                        <h2 id="checkin-title">تسجيل حضور اليوم</h2>
+                        <p id="checkin-note">وصلت الصالة؟ سجّل حضورك وتعتمده الإدارة.</p>
+                    </div>
+                    <div class="mp-checkin-actions">
+                        <button id="checkin-btn" class="modal-submit-gold" type="button">سجّل حضوري الآن</button>
+                        <button id="checkin-cancel" class="gold-tool-btn" type="button" hidden>إلغاء الطلب</button>
+                    </div>
+                    <p id="checkin-error" class="form-error" role="alert"></p>
+                </section>
+
+                <p id="portal-empty" class="notice-banner" hidden>لا يوجد اشتراك مسجل لك بعد. تواصل مع إدارة الأكاديمية.</p>
+
+                <section id="portal-current" class="mp-card" aria-labelledby="current-title">
+                    <header class="mp-card-head">
+                        <h2 id="current-title">الاشتراك الحالي</h2>
+                        <p id="portal-package" class="mp-sub"></p>
+                    </header>
+                    <dl class="mp-stats">
+                        <div><dt>بداية الاشتراك</dt><dd><time id="portal-start">—</time></dd></div>
+                        <div><dt>آخر يوم صالح</dt><dd><time id="portal-end">—</time></dd></div>
+                        <div class="is-days"><dt>الأيام المتبقية</dt><dd id="portal-days">—</dd></div>
+                        <div class="is-due"><dt>المبلغ المستحق</dt><dd id="portal-due">—</dd></div>
+                    </dl>
+                    <div class="mp-progress">
+                        <div class="mp-progress-meta"><span id="portal-attended"></span><span id="portal-valid-until"></span></div>
+                        <div id="portal-progress" class="mp-progress-line" role="progressbar" aria-label="الحصص المستخدمة" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><div id="portal-progress-fill" class="mp-progress-fill"></div></div>
+                    </div>
+                </section>
+
+                <section id="mp-attendance" class="mp-card" aria-labelledby="attendance-title">
+                    <header class="mp-card-head">
+                        <h2 id="attendance-title">سجل الحضور <span id="portal-attendance-count" class="mp-count">0</span></h2>
+                        <p class="mp-sub">آخر ٥ أسابيع — كل مربع يوم، والمربع الذهبي يوم حضرت فيه.</p>
+                    </header>
+                    <div class="mp-heat-wrap">
+                        <ol id="portal-heat" class="mp-heat" aria-label="أيام الحضور في آخر ٥ أسابيع"></ol>
+                        <ul class="mp-heat-legend" aria-hidden="true"><li><i></i>بدون حضور</li><li><i class="on"></i>حضور</li><li><i class="today"></i>اليوم</li></ul>
+                    </div>
+                    <ol id="portal-attendance" class="mp-timeline"></ol>
+                    <p id="portal-attendance-empty" class="mp-empty" hidden>لم يُسجل حضور بعد.</p>
+                </section>
+            </div>
+
+            <aside class="mp-side">
+                <section id="mp-payments" class="mp-card" aria-labelledby="payments-title">
+                    <header class="mp-card-head">
+                        <h2 id="payments-title">المدفوعات</h2>
+                        <p id="portal-paid-total" class="mp-sub"></p>
+                    </header>
+                    <ul id="portal-payments" class="mp-rows"></ul>
+                    <p id="portal-payments-empty" class="mp-empty" hidden>لا توجد مدفوعات مسجلة.</p>
+                </section>
+
+                <section id="mp-requests" class="mp-card" aria-labelledby="requests-title" hidden>
+                    <header class="mp-card-head"><h2 id="requests-title">طلبات الحضور</h2></header>
+                    <ul id="portal-checkins" class="mp-rows"></ul>
+                </section>
+
+                <section id="mp-history" class="mp-card" aria-labelledby="subscriptions-title">
+                    <header class="mp-card-head"><h2 id="subscriptions-title">سجل الاشتراكات</h2></header>
+                    <ol id="portal-subscriptions" class="mp-subs"></ol>
+                </section>
+            </aside>
+        </div>
+    </section>
+</main>
+<script src="./assets/vendor/supabase.js?v=7" defer></script>
+<script type="module" src="./account.js?v=7"></script>
+</body>
+</html>
