@@ -1,5 +1,6 @@
--- Copy of supabase/schema.sql from the earlier draft branch feat/supabase-secure-data (commit c2e7d06),
--- without the storage bucket part. Used only by tests/sql/legacy-upgrade.test.mjs.
+-- Exact copy of supabase/schema.sql from origin/main commit 1bc75de ("Prepare the live Supabase rollout"),
+-- which shares this Supabase project and table names. Used only by tests/sql/legacy-upgrade.test.mjs to prove
+-- that our supabase/schema.sql upgrades such a database in place without losing data.
 begin;
 
 create table if not exists public.user_roles (
@@ -367,5 +368,21 @@ revoke all on function public.admin_academy_state(), public.admin_save_academy_b
 grant execute on function public.admin_academy_state(), public.admin_save_academy_backup(text),
   public.admin_write_academy_state(jsonb,bigint,boolean), public.admin_link_academy_member(bigint,text)
   to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('academy-media', 'academy-media', true, 3000000, array['image/webp'])
+on conflict (id) do nothing;
+
+drop policy if exists academy_public_media_upload on storage.objects;
+create policy academy_public_media_upload on storage.objects for insert to authenticated
+with check (bucket_id = 'academy-media' and (select public.is_academy_admin()));
+
+drop policy if exists academy_admin_media_select on storage.objects;
+create policy academy_admin_media_select on storage.objects for select to authenticated
+using (bucket_id = 'academy-media' and (select public.is_academy_admin()));
+
+drop policy if exists academy_admin_media_delete on storage.objects;
+create policy academy_admin_media_delete on storage.objects for delete to authenticated
+using (bucket_id = 'academy-media' and (select public.is_academy_admin()));
 
 commit;

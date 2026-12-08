@@ -13,6 +13,9 @@ import {ACTIONS, normalize} from '../../model.js';
 const root = new URL('../../', import.meta.url);
 const schema = await readFile(new URL('supabase/schema.sql', root), 'utf8');
 const stub = await readFile(new URL('tests/sql/supabase-stub.sql', root), 'utf8');
+const firstAdmin = await readFile(new URL('supabase/create-first-admin.sql', root), 'utf8');
+// The script as the owner runs it after typing the admin's e-mail (step 4 of SUPABASE.ar.md).
+const promote = email => firstAdmin.replace("administrator_email text := 'admin@example.com';", `administrator_email text := '${email}';`);
 const port = 54000 + Math.floor(Math.random() * 900);
 let server, dir, db;
 const users = {};
@@ -30,12 +33,10 @@ before(async () => {
   await db.query(stub);
   await db.query(schema);
   for (const name of ['admin', 'member1', 'member2', 'stranger']) {
-    users[name] = (await db.query('insert into auth.users (email) values ($1) returning id', [name + '@example.com'])).rows[0].id;
+    users[name] = (await db.query('insert into auth.users (email) values ($1) returning id', [name === 'admin' ? 'owner@elasal.test' : name + '@example.com'])).rows[0].id;
   }
-  // Exactly the snippet from SUPABASE.ar.md that promotes the first admin.
-  await db.query(`insert into public.user_roles (user_id, role)
-    select id, 'admin' from auth.users where email = 'admin@example.com'
-    on conflict (user_id) do update set role = 'admin';`);
+  // supabase/create-first-admin.sql, exactly as SUPABASE.ar.md tells the owner to run it (different case and spaces on purpose).
+  await db.query(promote('  Owner@Elasal.TEST '));
 });
 
 after(async () => {
@@ -354,4 +355,22 @@ test('attendance requests from the member page count only after the admin approv
   await rpc('signup', 'public.member_request_checkin()');
   await as('signup', 'select public.member_cancel_checkin()');
   assert.equal((await rows('signup', `select count(*)::int as n from public.checkin_requests where status = 'pending'`))[0].n, 0);
+});
+
+test('create-first-admin.sql: clear errors, confirms the e-mail, and the admin is never a pending sign-up', async () => {
+  await assert.rejects(db.query(firstAdmin), /غيّر البريد admin@example.com/, 'the placeholder must be replaced');
+  await assert.rejects(db.query(promote('nobody@example.com')), /لا يوجد حساب بالبريد nobody@example.com/);
+  const {rows: [admin]} = await db.query(`select r.role, u.email_confirmed_at is not null as confirmed from public.user_roles r
+    join auth.users u on u.id = r.user_id where u.id = $1`, [users.admin]);
+  assert.deepEqual(admin, {role: 'admin', confirmed: true});
+
+  // A second manager created in Authentication after the schema: the trigger files a sign-up request…
+  const {rows: [{id}]} = await db.query(`insert into auth.users (email) values ('coach@example.com') returning id`);
+  assert.equal((await db.query('select status from public.account_requests where user_id = $1', [id])).rows[0].status, 'pending');
+  // …which disappears as soon as the script makes it an admin.
+  await db.query(promote('coach@example.com'));
+  assert.equal((await db.query('select count(*)::int as n from public.account_requests where user_id = $1', [id])).rows[0].n, 0);
+  assert.equal((await db.query(`select count(*)::int as n from public.account_requests a join public.user_roles r
+    on r.user_id = a.user_id where r.role = 'admin'`)).rows[0].n, 0, 'no admin is listed among the requests');
+  await db.query('delete from auth.users where id = $1', [id]);
 });

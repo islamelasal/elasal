@@ -1,5 +1,5 @@
-// The earlier draft (branch feat/supabase-secure-data) used the same Supabase project and created tables
-// with the same names but different columns. supabase/schema.sql must upgrade such a project in place:
+// The earlier draft (branch feat/supabase-secure-data, later main 1bc75de) used the same Supabase project and
+// created tables with the same names but different columns. supabase/schema.sql must upgrade such a project in place:
 // rename the draft tables to legacy_*, create the new ones and copy the data. Run with: npm run test:sql
 import test, {after, before} from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,6 +28,12 @@ before(async () => {
   db = new pg.Client({host: '127.0.0.1', port, user: 'postgres', password: 'postgres', database: 'postgres'});
   await db.connect();
   await db.query(stub);
+  // Minimal Supabase Storage (both schemas create a public bucket with admin-only write policies).
+  await db.query(`create schema storage;
+    create table storage.buckets (id text primary key, name text not null, public boolean default false,
+      file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id), name text);
+    alter table storage.objects enable row level security;`);
   await db.query(draft);
   admin = (await db.query(`insert into auth.users (email) values ('admin@example.com') returning id`)).rows[0].id;
   member = (await db.query(`insert into auth.users (email) values ('m1@example.com') returning id`)).rows[0].id;
@@ -45,6 +51,15 @@ before(async () => {
   await db.query(`insert into public.expenses (id, title, amount, expense_date, legacy_date) values (10, 'كهرباء', 350, $1, null), (11, 'قديم', 100, null, '٣/٢/٢٠٢٥')`, [day(-3)]);
   await db.query(`insert into public.academy_audit (id, action, subject, occurred_at) values
     ('a1', 'تسجيل حضور', $1, now() - interval '2 days'), ('a2', 'تسجيل حضور', $1, now() - interval '1 day'), ('a3', 'إضافة مشترك', $2, now())`, [String(M1), String(M2)]);
+  // The draft's website row: phone and one branch address changed by the admin, one uploaded photo.
+  await db.query(`insert into public.site_content (id, content) values (true, $1)`, [JSON.stringify({
+    version: 1, copy: {navHome: 'الرئيسية'}, contact: {phone: '+20 111 222 3344', whatsapp: '+201112223344'},
+    branches: [
+      {id: 'district-7', name: 'الحي السابع', address: 'شارع ذاكر حسين، مدينة نصر'},
+      {id: 'district-8', name: 'الحي الثامن', address: 'شارع إبراهيم الرفاعي، الدور الثاني'}
+    ],
+    gallery: [{id: 'coach', src: './assets/coach.webp'}, {id: 'up', src: 'https://prnwlfzwoqpozwddpmxo.supabase.co/storage/v1/object/public/academy-media/a.webp'}]
+  })]);
   await db.query(schema);
 });
 
@@ -100,4 +115,37 @@ test('running the schema again does not copy twice, and the new functions work f
   assert.deepEqual(visible.rows, [{id: String(M1)}], 'a linked member still sees only their own row');
   await assert.rejects(db.query('select * from public.legacy_members'), /permission denied/);
   await db.query('rollback');
+});
+
+test('the draft website row is kept as legacy_site_content; changed phone and branch address are copied', async () => {
+  const columns = (await all(`select column_name from information_schema.columns where table_schema = 'public' and table_name = 'site_content' order by 1`)).map(r => r.column_name);
+  assert.deepEqual(columns, ['key', 'updated_at', 'updated_by', 'value'], 'site_content has the new shape');
+  assert.equal((await all('select count(*)::int as n from public.legacy_site_content'))[0].n, 1, 'the draft row is kept');
+  const rows = await all('select key, value from public.site_content');
+  assert.deepEqual(rows.map(r => r.key), ['settings'], 'only settings are written; topics and gallery keep the built-in content');
+  const settings = rows[0].value;
+  assert.equal(settings.phone, '01112223344', '+20 numbers become local');
+  assert.deepEqual(settings.branches, [{id: 'branch-8', street: 'شارع إبراهيم الرفاعي، الدور الثاني', hours: ''}], 'unchanged draft defaults are skipped');
+  const {SETTINGS} = await import('../../src/content.mjs');
+  assert.deepEqual(settings.socials, SETTINGS.socials, 'the built-in social links stay on the public pages');
+  const buckets = (await all('select id, public from storage.buckets order by id')).map(b => [b.id, b.public]);
+  assert.deepEqual(buckets, [['academy-media', true], ['site-media', true]], 'the draft bucket (uploaded photos) is kept next to the new one');
+
+  const can = async (role, table) => (await all(`select has_table_privilege($1, $2, 'select') as ok`, [role, table]))[0].ok;
+  assert.equal(await can('anon', 'public.legacy_site_content'), false, 'the backup is not public');
+  assert.equal(await can('authenticated', 'public.legacy_site_content'), false);
+  await db.query('begin');
+  await db.query('set local role anon');
+  assert.equal((await db.query('select count(*)::int as n from public.site_content')).rows[0].n, 1, 'visitors read the new table');
+  await db.query('rollback');
+
+  await db.query('begin');
+  await db.query('set local role authenticated');
+  await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [admin]);
+  await db.query(`select public.admin_save_content('posts', $1)`, [JSON.stringify([{slug: 't1', title: 'موضوع', image: 'assets/media/a.webp'}])]);
+  assert.equal((await db.query(`select value->0->>'title' as t from public.site_content where key = 'posts'`)).rows[0].t, 'موضوع');
+  await db.query('rollback');
+
+  await db.query(schema);
+  assert.equal((await all(`select count(*)::int as n from public.site_content where key = 'settings'`))[0].n, 1, 'not copied twice');
 });

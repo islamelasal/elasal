@@ -49,6 +49,21 @@ begin
     execute format('revoke all on public.%I from public, anon, authenticated', 'legacy_' || t);
     raise notice 'Renamed the earlier draft table public.% to public.legacy_% (its data is copied below).', t, t;
   end loop;
+  -- The draft kept the whole public website in one row (id boolean, content jsonb); ours keeps one row per
+  -- part (key/value). Its row is kept as legacy_site_content; the phone and branch addresses are copied below.
+  if to_regclass('public.site_content') is not null and to_regclass('public.legacy_site_content') is null
+     and exists (select 1 from information_schema.columns c
+                 where c.table_schema = 'public' and c.table_name = 'site_content' and c.column_name = 'content')
+     and not exists (select 1 from information_schema.columns c
+                     where c.table_schema = 'public' and c.table_name = 'site_content' and c.column_name = 'key') then
+    for idx in select indexname from pg_indexes where schemaname = 'public' and tablename = 'site_content' loop
+      execute format('alter index public.%I rename to %I', idx.indexname, left('legacy_' || idx.indexname, 63));
+    end loop;
+    alter table public.site_content rename to legacy_site_content;
+    drop policy if exists academy_public_site on public.legacy_site_content;   -- the backup is not public
+    revoke all on public.legacy_site_content from public, anon, authenticated;
+    raise notice 'Renamed the earlier draft table public.site_content to public.legacy_site_content.';
+  end if;
   -- The draft's functions look tables up by name at run time, so they would now touch the new tables.
   drop function if exists public.admin_academy_state();
   drop function if exists public.admin_save_academy_backup(text);
@@ -892,6 +907,21 @@ begin
   end if;
 end $$;
 
+-- An admin account is never a sign-up waiting for activation: creating the first admin in Authentication fires
+-- the trigger above, then the admin role is granted (supabase/create-first-admin.sql or by hand). Drop its
+-- request as soon as the role is admin, and clean up projects where that already happened.
+create or replace function public.drop_admin_account_request()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.account_requests where user_id = new.user_id;
+  return new;
+end $$;
+revoke execute on function public.drop_admin_account_request() from public, anon, authenticated;
+drop trigger if exists elasal_admin_no_request on public.user_roles;
+create trigger elasal_admin_no_request after insert or update of role on public.user_roles
+  for each row when (new.role = 'admin') execute function public.drop_admin_account_request();
+delete from public.account_requests a using public.user_roles r where r.user_id = a.user_id and r.role = 'admin';
+
 -- Confirms the e-mail of an account the admin activates, so the member can sign in right away even when
 -- «Confirm email» is enabled in Supabase Auth. Ignored where the column or permission is not available.
 create or replace function public.confirm_account_email(p_user_id uuid)
@@ -1179,4 +1209,51 @@ begin
     raise notice 'Copied from the earlier draft: % members, % subscriptions, % payments, % expenses, % audit entries, % attendance rows.',
       n_members, n_subs, n_payments, n_expenses, n_audit, n_att;
   end if;
+end $$;
+
+-- The draft's website row: keep what the visitor sees and the admin may have changed there, i.e. the phone
+-- number and the branch addresses (values equal to the draft's defaults are skipped, so the built-in content
+-- stays in charge). Page wording is not copied: the pages were rewritten. Uploaded draft photos stay in the
+-- «academy-media» bucket and in legacy_site_content; they can be added again from «إدارة الموقع» → معرض الصور.
+do $$
+declare
+  c jsonb;
+  v_phone text := '';
+  v_branches jsonb := '[]';
+  n_photos integer := 0;
+  draft_streets constant jsonb := '{"district-7": "شارع ذاكر حسين، مدينة نصر", "district-8": "بجوار السراج مول، مدينة نصر"}';
+  -- Same as SETTINGS.socials in src/content.mjs (tests/site.test.js keeps them in sync): a settings row
+  -- replaces the built-in social links on the public pages, so it must carry them.
+  default_socials constant jsonb := '{"facebook": "https://www.facebook.com/mohammed.el.assal", "instagram": "https://www.instagram.com/mohammed.el.assal/", "tiktok": "https://www.tiktok.com/@mohammed.el.assal", "youtube": ""}';
+begin
+  if to_regclass('public.legacy_site_content') is null
+     or obj_description(to_regclass('public.legacy_site_content'), 'pg_class') is not distinct from 'elasal: copied' then
+    return;
+  end if;
+  select l.content into c from public.legacy_site_content l limit 1;
+  if jsonb_typeof(c) = 'object' then
+    v_phone := regexp_replace(translate(coalesce(c #>> '{contact,phone}', ''), '٠١٢٣٤٥٦٧٨٩', '0123456789'), '[^0-9]', '', 'g');
+    v_phone := regexp_replace(v_phone, '^(0020|20)(1)', '0\2');
+    if v_phone !~ '^01[0125][0-9]{8}$' or v_phone = '01004969332' then v_phone := ''; end if;
+    select coalesce(jsonb_agg(jsonb_build_object('id', 'branch-' || right(b ->> 'id', 1), 'street', left(btrim(b ->> 'address'), 120), 'hours', '')
+                              order by b ->> 'id'), '[]')
+      into v_branches
+      from jsonb_array_elements(case when jsonb_typeof(c -> 'branches') = 'array' then c -> 'branches' else '[]' end) b
+      where b ->> 'id' in ('district-7', 'district-8')
+        and btrim(coalesce(b ->> 'address', '')) <> ''
+        and btrim(b ->> 'address') <> draft_streets ->> (b ->> 'id');
+    select count(*) into n_photos
+      from jsonb_array_elements(case when jsonb_typeof(c -> 'gallery') = 'array' then c -> 'gallery' else '[]' end) g
+      where g ->> 'src' ~ '^https://';
+    if (v_phone <> '' or jsonb_array_length(v_branches) > 0)
+       and not exists (select 1 from public.site_content where key = 'settings') then
+      insert into public.site_content (key, value) values ('settings', jsonb_build_object(
+        'announcement', '', 'announcementLink', '', 'phone', v_phone, 'socials', default_socials, 'branches', v_branches));
+      raise notice 'Copied the site phone/branch addresses from the earlier draft.';
+    end if;
+    if n_photos > 0 then
+      raise notice '% uploaded draft photo(s) are kept in the academy-media bucket and public.legacy_site_content; add them again from «إدارة الموقع».', n_photos;
+    end if;
+  end if;
+  comment on table public.legacy_site_content is 'elasal: copied';
 end $$;
