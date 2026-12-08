@@ -67,7 +67,7 @@ body {
 }
 
 h1, h2, h3, h4, p, figure, dl, dd { margin: 0; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button, summary { touch-action: manipulation; }
 button, summary { cursor: pointer; }
 img { max-inline-size: 100%; display: block; }
@@ -87,7 +87,7 @@ img { max-inline-size: 100%; display: block; }
     white-space: nowrap;
 }
 
-input:not([type="file"], [type="hidden"]), select {
+input:not([type="file"], [type="hidden"], [type="checkbox"], [type="radio"]), select, textarea {
     min-block-size: 44px;
     min-inline-size: 0;
     max-inline-size: 100%;
@@ -133,31 +133,6 @@ input[readonly] { color: var(--text-muted); }
 .gold-tool-btn:hover, .gold-action-btn:hover { background: var(--surface-hover); border-color: var(--primary); }
 button:disabled { opacity: .6; cursor: wait; }
 
-.modal-gold-overlay, #modal-img-viewer {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(10, 9, 10, .79);
-    backdrop-filter: blur(7px);
-}
-
-.modal-gold-box {
-    inline-size: min(100%, 510px);
-    max-block-size: 90vh;
-    max-block-size: 90dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: clamp(16px, 4vw, 27px);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--surface-card);
-    box-shadow: 0 18px 65px #0007;
-}
-
 .modal-gold-header {
     display: flex;
     align-items: center;
@@ -183,20 +158,21 @@ button:disabled { opacity: .6; cursor: wait; }
 .close-viewer { padding-inline: 15px; }
 
 .form-gold-group { margin-block-end: 12px; }
-.form-gold-group label, #login-form label, .server-options label {
+.form-gold-group label, #login-form label {
     display: block;
     margin-block-end: 5px;
     color: var(--text-muted);
     font-size: .875rem;
 }
 
-.form-gold-group input, .form-gold-group select, #login-form input, .server-options input { inline-size: 100%; }
+.form-gold-group input, .form-gold-group select, .form-gold-group textarea, #login-form input { inline-size: 100%; }
+.form-gold-group textarea { resize: vertical; min-block-size: 64px; }
 .form-gold-group input[type="file"] { display: block; max-inline-size: 100%; min-block-size: 40px; padding-block: 6px; }
-#custom-pkg-box, #edit-custom-pkg-box { display: none; padding: 12px; margin-block-end: 12px; background: var(--field); border-radius: var(--radius-sm); }
+.custom-pkg-box { padding: 12px; margin-block-end: 12px; background: var(--field); border-radius: var(--radius-sm); }
 .modal-submit-gold { inline-size: 100%; }
 
-#modal-img-viewer { flex-direction: column; gap: 16px; z-index: 2000; }
-#modal-img-viewer img { inline-size: auto; max-block-size: 76dvh; object-fit: contain; border-radius: var(--radius-md); }
+.image-dialog[open] { display: flex; flex-direction: column; align-items: center; gap: 16px; inline-size: auto; max-inline-size: 94vw; background: transparent; border: 0; }
+.image-dialog img { inline-size: auto; max-block-size: 76dvh; object-fit: contain; border-radius: var(--radius-md); }
 
 .qr-actions, .backup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .qr-actions button, .backup-actions button { flex: 1 1 130px; inline-size: auto; }
@@ -204,13 +180,11 @@ button:disabled { opacity: .6; cursor: wait; }
 #backup-policy, .muted { margin-block: 12px; color: var(--text-muted); font-size: .875rem; }
 #backup-result { margin-block-start: 8px; }
 #backup-result[data-error="true"], #operation-status[data-error="true"] { color: var(--danger); }
-#backup-list, #expenses-list { max-block-size: 42vh; overflow: auto; }
+#expenses-list { max-block-size: 42vh; overflow: auto; }
 
-.backup-row, #expenses-list p { padding-block: 10px; border-block-end: 1px solid var(--border-color); }
-.backup-row button { margin: 8px 0 0 6px; font-size: .875rem; }
-.backup-row time { display: block; color: var(--text-muted); font-size: .875rem; }
+#expenses-list p { padding-block: 10px; border-block-end: 1px solid var(--border-color); }
 .expense-history { margin-block-start: 16px; }
-.expense-history h4 { color: var(--text-muted); font-size: .875rem; }
+.expense-history h3 { color: var(--text-muted); font-size: .875rem; margin-block-end: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::after, *::before { transition: none !important; }

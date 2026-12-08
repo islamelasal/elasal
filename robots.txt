@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /academy/admin.html
+Disallow: /academy/account.html
+Allow: /
+
+Sitemap: https://elasal.github.io/academy/sitemap.xml

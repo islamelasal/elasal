@@ -1,49 +1,22 @@
-import './app.js?v=6';
-const actions = {
-  a0: function(event) { event.preventDefault(); login() },
-  a4: function(event) { viewLargeImage(this.querySelector('img').src) },
-  a5: function(event) { updateManagerPhoto(event) },
-  a6: function(event) { openAddMemberModal() },
-  a7: function(event) { changeTheme(this.value) },
-  a8: function(event) { openSettingsModal() },
-  a9: function(event) { openExpenseModal() },
-  a10: function(event) { openBackups() },
-  a11: function(event) { importData(event) },
-  a12: function(event) { refreshData() },
-  a13: function(event) { logout() },
-  a14: function(event) { render() },
-  a15: function(event) { setFilter('all', this) },
-  a16: function(event) { setFilter('active', this) },
-  a17: function(event) { setFilter('debts', this) },
-  a18: function(event) { toggleAccordion('acc-active') },
-  a19: function(event) { toggleAccordion('acc-expired') },
-  a20: function(event) { toggleAccordion('acc-debts') },
-  a21: function(event) { closeLargeImageViewer() },
-  a22: function(event) { closeLargeImageViewer() },
-  a23: function(event) { closeQrModal() },
-  a24: function(event) { viewQrImageFullSize() },
-  a25: function(event) { sendQrWhatsApp() },
-  a26: function(event) { closeAddMemberModal() },
-  a27: function(event) { checkPackageSelection() },
-  a28: function(event) { calcCustomPrice() },
-  a29: function(event) { calcCustomPrice() },
-  a30: function(event) { calcRemaining() },
-  a31: function(event) { handleAddMember() },
-  a32: function(event) { closeSettingsModal() },
-  a33: function(event) { saveSettings() },
-  a34: function(event) { closeEditModal() },
-  a35: function(event) { checkEditPackageSelection() },
-  a36: function(event) { calcEditCustomPrice() },
-  a37: function(event) { calcEditCustomPrice() },
-  a38: function(event) { calcEditRemaining() },
-  a39: function(event) { saveEditedMember() },
-  a40: function(event) { closeExpenseModal() },
-  a41: function(event) { addExpense() },
-  a42: function(event) { closeBackups() },
-  a43: function(event) { exportData() },
-  a44: function(event) { createBackup() },
-  a45: function(event) { setPackageEnd() },
-  a46: function(event) { setPackageEnd('edit-') },
-  a47: function(event) { toggleAccordion('acc-pending') },
-};
-for (const eventName of ['click','change','input','submit']) document.addEventListener(eventName, event => { const el = event.target.closest('[data-on' + eventName + ']'); if (el) actions[el.dataset['on' + eventName]].call(el, event); });
+// Entry point for admin.html: wires data-on<event>="handlerName" attributes to the `ui` handlers in app.js.
+import {ui} from './app.js?v=7';
+
+for (const eventName of ['click', 'change', 'input', 'submit']) {
+  document.addEventListener(eventName, event => {
+    const element = event.target.closest?.('[data-on' + eventName + ']');
+    if (!element) return;
+    const name = element.dataset['on' + eventName];
+    const handler = ui[name];
+    if (eventName === 'submit') event.preventDefault();
+    if (typeof handler !== 'function') {
+      console.error('Unknown UI handler:', name);
+      return;
+    }
+    handler.call(element, event);
+  });
+}
+
+// Offline support: network-first service worker so the dashboard opens without a connection.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
